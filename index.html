@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>VidaPlus SGHSS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Tela de Login -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card" role="dialog" aria-labelledby="login-title">
+      <h1 id="login-title">VidaPlus SGHSS</h1>
+      <p class="login-subtitle">Acesse o Sistema de Gestão Hospitalar</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" required />
+        </div>
+        <div class="form-group">
+          <label for="login-senha">Senha</label>
+          <input type="password" id="login-senha" required />
+        </div>
+        <div class="form-group">
+          <label for="login-perfil">Perfil de acesso</label>
+          <select id="login-perfil" required>
+            <option value="">Selecione...</option>
+            <option value="paciente">Paciente</option>
+            <option value="profissional">Profissional de Saúde</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary login-btn">Entrar</button>
+      </form>
+
+      <p class="login-hint">
+        <strong>Dica para testes:</strong><br />
+        Use qualquer e-mail, senha e selecione um perfil.
+      </p>
+    </div>
+  </div>
+
+  <!-- Aplicação -->
+  <div id="app" class="app" aria-hidden="true">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">+</span>
+        <div class="logo-text">
+          <h1>VidaPlus</h1>
+          <p>SGHSS</p>
+        </div>
+      </div>
+
+      <nav class="menu" aria-label="Menu principal">
+        <button class="menu-item active" data-section="dashboard">
+          🏠 Dashboard
+        </button>
+
+        <button class="menu-item" data-section="pacientes">
+          🧑‍⚕️ Pacientes
+        </button>
+
+        <button class="menu-item" data-section="profissionais">
+          👨‍⚕️ Profissionais de Saúde
+        </button>
+
+        <button class="menu-item" data-section="administracao">
+          🏥 Administração
+        </button>
+
+        <button class="menu-item" data-section="telemedicina">
+          💻 Telemedicina
+        </button>
+
+        <button class="menu-item" data-section="seguranca">
+          🔐 Segurança & Logs
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Logado como:</p>
+        <strong id="user-role-label">—</strong>
+        <button id="btn-logout" class="btn-secondary btn-logout">
+          Sair
+        </button>
+      </div>
+    </aside>
+
+    <!-- Conteúdo principal -->
+    <main class="main">
+      <header class="topbar">
+        <h2 id="section-title">Dashboard</h2>
+        <div class="topbar-right">
+          <input
+            type="text"
+            id="global-search"
+            placeholder="Buscar em todo o sistema..."
+            aria-label="Busca global"
+          />
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="section active">
+        <div class="cards">
+          <div class="card">
+            <h3>Pacientes Ativos</h3>
+            <p class="card-number" id="card-pacientes">0</p>
+          </div>
+          <div class="card">
+            <h3>Profissionais</h3>
+            <p class="card-number" id="card-profissionais">0</p>
+          </div>
+          <div class="card">
+            <h3>Consultas Hoje</h3>
+            <p class="card-number" id="card-consultas">0</p>
+          </div>
+          <div class="card">
+            <h3>Leitos Ocupados</h3>
+            <p class="card-number" id="card-leitos">0</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Últimos Atendimentos</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Profissional</th>
+                <th>Tipo</th>
+                <th>Data/Hora</th>
+                <th>Modo</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-atendimentos">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PACIENTES -->
+      <section id="pacientes" class="section">
+        <div class="section-header">
+          <h3>Cadastro e Atendimento de Pacientes</h3>
+          <div class="section-actions">
+            <button id="btn-novo-paciente" class="btn-primary">
+              + Novo Paciente
+            </button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <input
+              type="text"
+              id="filtro-pacientes"
+              placeholder="Filtrar por nome ou CPF..."
+            />
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>CPF</th>
+                <th>Data Nasc.</th>
+                <th>Contato</th>
+                <th>Última Consulta</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-pacientes">
+              <!-- Linhas via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PROFISSIONAIS -->
+      <section id="profissionais" class="section">
+        <div class="section-header">
+          <h3>Gestão de Profissionais de Saúde</h3>
+          <button id="btn-novo-profissional" class="btn-primary">
+            + Novo Profissional
+          </button>
+        </div>
+
+        <div class="panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Especialidade</th>
+                <th>Tipo</th>
+                <th>Agenda</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-profissionais">
+              <!-- via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ADMINISTRAÇÃO -->
+      <section id="administracao" class="section">
+        <div class="section-header">
+          <h3>Administração Hospitalar</h3>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <h3>Leitos Totais</h3>
+            <p class="card-number" id="card-leitos-totais">0</p>
+          </div>
+          <div class="card">
+            <h3>Leitos Ocupados</h3>
+            <p class="card-number" id="card-leitos-ocupados">0</p>
+          </div>
+          <div class="card">
+            <h3>Taxa de Ocupação</h3>
+            <p class="card-number" id="card-tax-ocupacao">0%</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Relatórios Financeiros (Resumo)</h3>
+          <ul class="list-simple">
+            <li>Faturamento do mês: <strong id="rel-faturamento">R$ 0,00</strong></li>
+            <li>Custos operacionais: <strong id="rel-custos">R$ 0,00</strong></li>
+            <li>Resultado: <strong id="rel-resultado">R$ 0,00</strong></li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>Suprimentos Críticos</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Estoque Atual</th>
+                <th>Nível de Alerta</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-suprimentos">
+              <!-- via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TELEMEDICINA -->
+      <section id="telemedicina" class="section">
+        <div class="section-header">
+          <h3>Telemedicina</h3>
+          <button id="btn-nova-teleconsulta" class="btn-primary">
+            + Agendar Teleconsulta
+          </button>
+        </div>
+
+        <div class="panel">
+          <h3>Teleconsultas</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Paciente</th>
+                <th>Profissional</th>
+                <th>Data/Hora</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-telemedicina">
+              <!-- via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEGURANÇA / LOGS -->
+      <section id="seguranca" class="section">
+        <div class="section-header">
+          <h3>Segurança, LGPD & Auditoria</h3>
+        </div>
+
+        <div class="panel">
+          <h3>Resumo de Segurança</h3>
+          <ul class="list-simple">
+            <li>Criptografia de dados sensíveis: <strong>Simulada no front</strong></li>
+            <li>Controle de acesso por perfil: <strong>Ativo (menu dinâmico)</strong></li>
+            <li>Registros de auditoria: <strong>Simulados abaixo</strong></li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>Logs de Auditoria (Simulação)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Data/Hora</th>
+                <th>Usuário</th>
+                <th>Ação</th>
+                <th>Detalhes</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-logs">
+              <!-- via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Novo Paciente -->
+  <div id="modal-paciente" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Novo Paciente</h3>
+        <button id="fechar-modal-paciente" class="btn-close">✖</button>
+      </div>
+      <form id="form-paciente">
+        <div class="form-group">
+          <label for="pac-nome">Nome completo</label>
+          <input type="text" id="pac-nome" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pac-cpf">CPF</label>
+            <input type="text" id="pac-cpf" placeholder="000.000.000-00" required />
+          </div>
+          <div class="form-group">
+            <label for="pac-data-nasc">Data de nascimento</label>
+            <input type="date" id="pac-data-nasc" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pac-telefone">Telefone</label>
+            <input type="tel" id="pac-telefone" placeholder="(00) 00000-0000" />
+          </div>
+          <div class="form-group">
+            <label for="pac-email">E-mail</label>
+            <input type="email" id="pac-email" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="pac-observacoes">Observações</label>
+          <textarea id="pac-observacoes" rows="3"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelar-paciente" class="btn-secondary">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-primary">
+            Salvar Paciente
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Novo Profissional (bem simples) -->
+  <div id="modal-profissional" class="modal" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Novo Profissional</h3>
+        <button id="fechar-modal-profissional" class="btn-close">✖</button>
+      </div>
+      <form id="form-profissional">
+        <div class="form-group">
+          <label for="prof-nome">Nome</label>
+          <input type="text" id="prof-nome" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prof-espec">Especialidade</label>
+            <input type="text" id="prof-espec" required />
+          </div>
+          <div class="form-group">
+            <label for="prof-tipo">Tipo</label>
+            <select id="prof-tipo" required>
+              <option value="">Selecione...</option>
+              <option value="Médico">Médico</option>
+              <option value="Enfermeiro">Enfermeiro</option>
+              <option value="Técnico">Técnico</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelar-profissional" class="btn-secondary">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-primary">
+            Salvar Profissional
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
